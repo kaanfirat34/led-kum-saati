@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07080a">
+<title>LED Kum Saati</title>
+<style>
+  :root {
+    --bg: #07080a;
+    --panel: #12141a;
+    --line: #262a33;
+    --text: #e8e9ec;
+    --muted: #8a8f9a;
+    --accent: #ffb020;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  body {
+    display: flex; flex-direction: column;
+    height: 100vh; height: 100dvh;
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 0;
+  }
+  .time {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(30px, 9vw, 46px); font-weight: 650; letter-spacing: .03em;
+    color: var(--accent);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .status { font-size: 14px; color: var(--muted); text-align: right; }
+  body.done .time { animation: pulse .5s ease-in-out 6 alternate; }
+  @keyframes pulse { to { opacity: .2; } }
+
+  #stage { flex: 1; position: relative; min-height: 0; touch-action: none; cursor: grab; }
+  #stage.drag { cursor: grabbing; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hint {
+    position: absolute; left: 16px; right: 16px; bottom: 8px;
+    text-align: center; font-size: 13px; color: var(--muted); pointer-events: none;
+  }
+  .hint button { pointer-events: auto; }
+
+  footer {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button, .custom {
+    font: inherit; font-size: 15px; color: var(--text);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 15px; min-height: 40px; cursor: pointer;
+  }
+  button:active { transform: scale(.97); }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .custom { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; cursor: text; }
+  .custom input {
+    width: 3.2em; font: inherit; color: inherit; background: transparent; border: 0; outline: 0;
+    text-align: right; -moz-appearance: textfield;
+  }
+  .custom input::-webkit-outer-spin-button, .custom input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .custom.on { border-color: var(--accent); color: var(--accent); }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); display: inline-block; vertical-align: -2px; margin-right: 6px; box-shadow: 0 0 8px var(--accent); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="time" id="time">01:00</div>
+    <div class="status" id="status">Hazır</div>
+  </header>
+
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <footer>
+    <div class="row" id="presets">
+      <button data-min="1">1 dk</button>
+      <button data-min="3">3 dk</button>
+      <button data-min="5">5 dk</button>
+      <button data-min="10">10 dk</button>
+      <label class="custom" id="customWrap"><input id="custom" type="number" min="1" max="180" inputmode="numeric" placeholder="—"> dk</label>
+    </div>
+    <div class="row">
+      <button id="flipBtn">⟲ Çevir</button>
+      <button id="resetBtn">Sıfırla</button>
+      <button id="colorBtn"><span class="swatch"></span>Renk</button>
+      <button id="soundBtn" aria-pressed="true">Ses</button>
+      <button id="fsBtn">Tam ekran</button>
+    </div>
+  </footer>
+
+<script>
+/* =====================================================================
+ *  1) SİMÜLASYON  — çizimden bağımsız, Kotlin'e birebir taşınabilir.
+ *  İki N×N matris. Matris A'nın (N-1,N-1) köşesi, matris B'nin (0,0)
+ *  köşesine "boğaz" ile bağlı. Yer çekimi matrisin yerel koordinatında
+ *  (lx, ly) olarak verilir.
+ * ===================================================================== */
+const DIRS = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+
+class HourglassSim {
+  constructor(n, grains) {
+    this.n = n;
+    this.grains = grains;
+    this.m = [new Uint8Array(n * n), new Uint8Array(n * n)];
+    this.fill(0);
+  }
+
+  /** Tüm taneleri "üst" hazneye (0 = A, 1 = B) boğaza yığılmış halde koyar. */
+  fill(upper) {
+    const n = this.n, cells = [];
+    this.m[0].fill(0); this.m[1].fill(0);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) cells.push([x, y]);
+    const sgn = upper === 0 ? -1 : 1; // A: boğaz (n-1,n-1) → x+y büyük önce; B: boğaz (0,0)
+    cells.sort((p, q) => sgn * ((p[0] + p[1]) - (q[0] + q[1])) ||
+                         Math.abs(p[0] - p[1]) - Math.abs(q[0] - q[1]));
+    for (let i = 0; i < this.grains; i++) this.m[upper][cells[i][1] * n + cells[i][0]] = 1;
+  }
+
+  count(k) { let c = 0; for (const v of this.m[k]) c += v; return c; }
+
+  /** Bir fizik adımı. lx, ly: yerel yer çekimi (g birimiyle, ~ -1..1). */
+  step(lx, ly) {
+    const mag = Math.hypot(lx, ly);
+    if (mag < 0.2) return;                       // telefon düz duruyor
+    let i = Math.round(Math.atan2(ly, lx) / (Math.PI / 4));
+    i = ((i % 8) + 8) % 8;
+    const d = DIRS[i], a1 = DIRS[(i + 1) % 8], a2 = DIRS[(i + 7) % 8];
+    const pMove = Math.min(1, 0.35 + mag * 0.7); // eğim azsa yavaş akar
+    for (const g of this.m) this._stepMatrix(g, d, a1, a2, pMove);
+  }
+
+  _stepMatrix(g, d, a1, a2, pMove) {
+    const n = this.n, list = [];
+    for (let idx = 0; idx < n * n; idx++) {
+      if (!g[idx]) continue;
+      const x = idx % n, y = (idx / n) | 0;
+      // yer çekimi yönünde en ilerideki tane önce işlenir
+      list.push({ x, y, k: x * d[0] + y * d[1] + Math.random() * 0.3 });
+    }
+    list.sort((p, q) => q.k - p.k);
+    for (const c of list) {
+      if (Math.random() > pMove) continue;
+      const opts = Math.random() < 0.5 ? [d, a1, a2] : [d, a2, a1];
+      for (const o of opts) if (this._try(g, c.x, c.y, o[0], o[1])) break;
+    }
+  }
+
+  _try(g, x, y, dx, dy) {
+    const n = this.n, nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= n || ny >= n) return false;
+    if (g[ny * n + nx]) return false;
+    // çapraz geçişte iki yan komşu da doluysa sıkışır, geçemez
+    if (dx && dy && g[y * n + nx] && g[ny * n + x]) return false;
+    g[y * n + x] = 0; g[ny * n + nx] = 1;
+    return true;
+  }
+
+  /** Boğazdan tek tane geçirir. flow > 0: A→B, flow < 0: B→A. */
+  transfer(flow) {
+    const A = this.m[0], B = this.m[1], ca = this.n * this.n - 1, cb = 0;
+    if (flow > 0 && A[ca] && !B[cb]) { A[ca] = 0; B[cb] = 1; return true; }
+    if (flow < 0 && B[cb] && !A[ca]) { B[cb] = 0; A[ca] = 1; return true; }
+    return false;
+  }
+}
+
+/* =====================================================================
+ *  2) UYGULAMA — sensör, zamanlama, çizim, arayüz
+ * ===================================================================== */
+const N = 16, GRAINS = 160, PHYS_DT = 1000 / 45;
+const THEMES = ['#ffb020', '#ff3b3b', '#39ff6a', '#29d3ff', '#ff4fd8', '#f4f1ea'];
+const $ = id => document.getElementById(id);
+
+// ---- ayarlar (kalıcı) ----
+const settings = { minutes: 1, theme: 0, sound: true };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('kumsaati') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('kumsaati', JSON.stringify(settings)); } catch (e) {} };
+
+const sim = new HourglassSim(N, GRAINS);
+
+// ---- yer çekimi (ekran koordinatı, aşağı = +y) ----
+let gx = 0, gy = 1;
+let sensorMode = false, lastSensorT = 0;
+let theta = 0, thetaTarget = 0, dragging = false; // masaüstü / sensörsüz mod
+
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x == null || a.y == null) return;
+  let x = a.x, y = a.y;
+  if (isIOS) { x = -x; y = -y; }
+  const ang = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) * Math.PI / 180;
+  const sx = x * Math.cos(ang) - y * Math.sin(ang);
+  const sy = x * Math.sin(ang) + y * Math.cos(ang);
+  const nx = -sx / 9.81, ny = sy / 9.81;
+  if (!sensorMode) { sensorMode = true; theta = thetaTarget = 0; gx = nx; gy = ny; updateUI(); }
+  gx += (nx - gx) * 0.3; gy += (ny - gy) * 0.3;  // yumuşatma
+  lastSensorT = performance.now();
+}
+window.addEventListener('devicemotion', onMotion);
+
+async function requestSensor() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+      const r = await DeviceMotionEvent.requestPermission();
+      if (r !== 'granted') { $('hint').textContent = 'Sensör izni verilmedi.'; return; }
+    }
+  } catch (e) {}
+  updateUI();
+}
+
+// ---- zamanlama ----
+let neckAcc = 0, lastUpper = 0, prevUpperCount = GRAINS, finished = false;
+const interval = () => settings.minutes * 60000 / GRAINS;
+
+function resetGlass() {
+  const upper = gy < -0.3 ? 1 : 0;
+  sim.fill(upper);
+  lastUpper = upper; prevUpperCount = GRAINS; neckAcc = 0; finished = false;
+  document.body.classList.remove('done');
+}
+
+// ---- alarm ----
+let audioCtx = null;
+function beep() {
+  if (!settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.type = 'sine';
+      g.gain.setValueAtTime(0, t0 + i * 0.3);
+      g.gain.linearRampToValueAtTime(0.25, t0 + i * 0.3 + 0.02);
+      g.gain.linearRampToValueAtTime(0, t0 + i * 0.3 + 0.2);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t0 + i * 0.3); o.stop(t0 + i * 0.3 + 0.22);
+    }
+  } catch (e) {}
+}
+function onFinish() {
+  finished = true;
+  document.body.classList.remove('done'); void document.body.offsetWidth;
+  document.body.classList.add('done');
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+  beep();
+}
+
+// ---- çizim ----
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1, sprite = null;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+}
+new ResizeObserver(resize).observe(cv);
+
+function buildSprite() {
+  const s = 128, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d'), col = THEMES[settings.theme];
+  const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.12, col);
+  grad.addColorStop(0.30, col);
+  grad.addColorStop(0.36, col + '66');
+  grad.addColorStop(0.6, col + '1a');
+  grad.addColorStop(1, col + '00');
+  g.fillStyle = grad; g.fillRect(0, 0, s, s);
+  sprite = c;
+  document.documentElement.style.setProperty('--accent', col);
+}
+
+function drawMatrix(grid, cx, cy, p) {
+  const S = p * (N + 1.2);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(Math.PI / 4);
+  // kart
+  ctx.fillStyle = '#0d0f13';
+  ctx.strokeStyle = '#1e222a';
+  ctx.lineWidth = Math.max(1, p * 0.08);
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(-S / 2, -S / 2, S, S, p * 0.7) : ctx.rect(-S / 2, -S / 2, S, S);
+  ctx.fill(); ctx.stroke();
+  // sönük LED'ler
+  const o = -N * p / 2 + p / 2, r = p * 0.3;
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  ctx.beginPath();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (grid[y * N + x]) continue;
+    const px = o + x * p, py = o + y * p;
+    ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  // yanan LED'ler
+  ctx.globalCompositeOperation = 'lighter';
+  const sp = p * 2.6;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (!grid[y * N + x]) continue;
+    ctx.drawImage(sprite, o + x * p - sp / 2, o + y * p - sp / 2, sp, sp);
+  }
+  ctx.restore();
+}
+
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  // kum saatinin çapraz boyutu D (bir matrisin köşegen yüksekliği)
+  const D = sensorMode
+    ? Math.min(W * 0.92, (H * 0.94) / 2)
+    : Math.min(W, H) * 0.94 / Math.sqrt(5);       // dönerken de sığsın
+  const p = D / (Math.SQRT2 * (N + 1.2));
+  const h = D / 2 + p * 0.15;
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(theta);
+  drawMatrix(sim.m[0], 0, -h, p);
+  drawMatrix(sim.m[1], 0, h, p);
+}
+
+// ---- arayüz ----
+const fmt = ms => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+};
+
+function updateUI() {
+  document.querySelectorAll('#presets button').forEach(b =>
+    b.setAttribute('aria-pressed', String(+b.dataset.min === settings.minutes)));
+  const isPreset = [1, 3, 5, 10].includes(settings.minutes);
+  $('customWrap').classList.toggle('on', !isPreset);
+  if (!isPreset) $('custom').value = settings.minutes;
+  $('soundBtn').setAttribute('aria-pressed', String(settings.sound));
+  $('flipBtn').classList.toggle('hidden', sensorMode);
+
+  const hint = $('hint');
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || isIOS;
+  if (sensorMode) hint.textContent = '';
+  else if (mobile && !window.isSecureContext) hint.textContent = 'Sensör için sayfayı HTTPS üzerinden açın.';
+  else if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+    hint.innerHTML = '<button id="permBtn">Sensörü etkinleştir</button>';
+    $('permBtn').onclick = requestSensor;
+  } else hint.textContent = 'Sürükleyerek eğ · ← → tuşları · Boşluk ile çevir';
+}
+
+function setMinutes(m) {
+  m = Math.max(1, Math.min(180, Math.round(m) || 1));
+  settings.minutes = m; save(); resetGlass(); updateUI();
+}
+document.querySelectorAll('#presets button').forEach(b =>
+  b.addEventListener('click', () => setMinutes(+b.dataset.min)));
+$('custom').addEventListener('change', e => { if (e.target.value) setMinutes(+e.target.value); });
+
+const flip = () => { thetaTarget += Math.PI; };
+$('flipBtn').onclick = flip;
+$('resetBtn').onclick = resetGlass;
+$('colorBtn').onclick = () => { settings.theme = (settings.theme + 1) % THEMES.length; save(); buildSprite(); };
+$('soundBtn').onclick = () => { settings.sound = !settings.sound; save(); updateUI(); };
+$('fsBtn').onclick = async () => {
+  try {
+    if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+    await document.documentElement.requestFullscreen();
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('portrait').catch(() => {});
+  } catch (e) {}
+};
+
+// masaüstü: sürükle / klavye
+const stage = $('stage');
+let dragX = 0;
+stage.addEventListener('pointerdown', e => {
+  if (sensorMode) return;
+  dragging = true; dragX = e.clientX; stage.classList.add('drag');
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  thetaTarget += (e.clientX - dragX) * 0.01; theta = thetaTarget; dragX = e.clientX;
+});
+const endDrag = () => { dragging = false; stage.classList.remove('drag'); };
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || sensorMode) return;
+  if (e.key === 'ArrowLeft') thetaTarget -= Math.PI / 12;
+  else if (e.key === 'ArrowRight') thetaTarget += Math.PI / 12;
+  else if (e.key === ' ') { e.preventDefault(); flip(); }
+});
+
+// ekran açık kalsın
+let wakeLock = null;
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wakeLock) {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+  } } catch (e) {}
+}
+document.addEventListener('pointerdown', () => {
+  keepAwake();
+  if (settings.sound && !audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+}, { once: false });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+
+// ---- ana döngü ----
+let last = performance.now(), physAcc = 0;
+function frame(t) {
+  const dt = Math.min(100, t - last); last = t;
+
+  if (sensorMode && t - lastSensorT > 2000) { sensorMode = false; updateUI(); }
+  if (!sensorMode) {
+    if (!dragging) theta += (thetaTarget - theta) * Math.min(1, dt / 110);
+    gx = Math.sin(theta); gy = Math.cos(theta);
+  }
+
+  // ekran → matris yerel koordinatı (matrisler 45° döndürülmüş)
+  const lx = (gx + gy) / Math.SQRT2, ly = (gy - gx) / Math.SQRT2;
+
+  physAcc += dt;
+  while (physAcc >= PHYS_DT) { sim.step(lx, ly); physAcc -= PHYS_DT; }
+
+  const iv = interval();
+  const flow = gy > 0.3 ? 1 : gy < -0.3 ? -1 : 0;
+  if (flow) {
+    neckAcc = Math.min(neckAcc + dt, iv);
+    if (neckAcc >= iv && sim.transfer(flow)) neckAcc -= iv;
+  }
+
+  const upper = flow > 0 ? 0 : flow < 0 ? 1 : lastUpper;
+  const cnt = sim.count(upper);
+  if (upper !== lastUpper) { lastUpper = upper; prevUpperCount = cnt; finished = cnt === 0; document.body.classList.remove('done'); }
+  else {
+    if (prevUpperCount > 0 && cnt === 0 && !finished) onFinish();
+    if (cnt > 0) finished = false;
+    prevUpperCount = cnt;
+  }
+
+  $('time').textContent = fmt(cnt * iv - (cnt ? neckAcc : 0));
+  $('status').textContent =
+    Math.hypot(gx, gy) < 0.25 ? 'Düz duruyor' :
+    cnt === 0 ? 'Bitti' :
+    flow === 0 ? 'Durdu (yatay)' : 'Akıyor';
+
+  draw();
+  requestAnimationFrame(frame);
+}
+
+resize();
+buildSprite();
+updateUI();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
