@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default (English): used for every device language without its own values-xx folder. -->
+<resources>
+    <string name="app_name">LED Hourglass</string>
+    <string name="minutes_fmt">%d min</string>
+    <string name="custom">Custom</string>
+    <string name="custom_title">Duration (minutes)</string>
+    <string name="flip">Flip</string>
+    <string name="reset">Reset</string>
+    <string name="color">Color</string>
+    <string name="sound">Sound</string>
+    <string name="status_running">Running</string>
+    <string name="status_paused">Paused (sideways)</string>
+    <string name="status_flat">Lying flat</string>
+    <string name="status_done">Finished</string>
+    <string name="hint_no_sensor">No motion sensor found. Use Flip to turn the hourglass.</string>
+</resources>

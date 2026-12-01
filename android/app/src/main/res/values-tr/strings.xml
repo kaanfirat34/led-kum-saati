@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LED Kum Saati</string>
+    <string name="minutes_fmt">%d dk</string>
+    <string name="custom">Özel</string>
+    <string name="custom_title">Süre (dakika)</string>
+    <string name="flip">Çevir</string>
+    <string name="reset">Sıfırla</string>
+    <string name="color">Renk</string>
+    <string name="sound">Ses</string>
+    <string name="status_running">Akıyor</string>
+    <string name="status_paused">Durdu (yatay)</string>
+    <string name="status_flat">Düz duruyor</string>
+    <string name="status_done">Bitti</string>
+    <string name="hint_no_sensor">Hareket sensörü bulunamadı. Kum saatini çevirmek için Çevir\'i kullanın.</string>
+</resources>

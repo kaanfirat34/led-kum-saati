@@ -1,0 +1,33 @@
+== Uygulama adı (en fazla 30) ==
+LED Kum Saati
+
+== Kısa açıklama (en fazla 80) ==
+Telefonu çevir, LED kum akmaya başlasın. Sensörle çalışan şık bir kum saati.
+
+== Tam açıklama ==
+Masaüstü LED kum saatlerinden ilham alan LED Kum Saati, telefonunu gerçek bir kum saatine çevirir. İki parlak LED matrisi arasında tane tane akan kum, telefonun hareket sensörüyle yer çekimine uyar.
+
+⏳ GERÇEK KUM SAATİ GİBİ
+• Telefonu ters çevir, kum öbür hazneye akmaya başlasın.
+• Yana yatırınca akış durur, düz koyunca kum yerinde kalır.
+• Her tane, seçtiğin süreye göre boğazdan tek tek geçer.
+
+⏱ SÜRE SEÇİMİ
+1, 3, 5 ve 10 dakika hazır; 1 ile 180 dakika arasında istediğin süreyi de seçebilirsin. Kalan süre ekranın üstünde saniye saniye görünür.
+
+🔔 SÜRE DOLUNCA
+Titreşim ve sesli uyarı. Sesi tek dokunuşla kapatabilirsin.
+
+🎨 6 LED RENGİ
+Amber, kırmızı, yeşil, mavi, pembe ve beyaz.
+
+✨ DİĞER ÖZELLİKLER
+• Uygulama açıkken ekran kapanmaz.
+• Uygulamadan çıkıp dönersen aradaki süre telafi edilir.
+• Türkçe ve İngilizce.
+• Çok küçük boyut, internet gerektirmez.
+
+Oyunlarda, ders çalışırken, yemek pişirirken, toplantılarda ya da masanda süs olarak kullanabilirsin.
+
+🔒 GİZLİLİK
+Reklam yok, hesap yok, takip yok. Hiçbir veri toplanmaz.
