@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LED Kum Saati – Gizlilik Politikası</title>
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--text:#15171d;--muted:#6a6f7e;--accent:#c98700;--border:#e1e4eb}
+@media (prefers-color-scheme:dark){:root{--bg:#07080a;--card:#12141a;--text:#e8e9ec;--muted:#8a8f9a;--accent:#ffb020;--border:#262a33}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px 20px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:17px;margin:22px 0 6px}
+p,li{margin:6px 0}
+.muted{color:var(--muted);font-size:14px}
+nav{display:flex;gap:6px;margin:0 0 16px}
+nav button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#000}
+[data-l]{display:none}
+[data-l].on{display:block}
+</style>
+</head>
+<body>
+<main>
+<nav id="langs"></nav>
+<div class="card">
+
+<section data-l="tr">
+<h1>Gizlilik Politikası</h1>
+<p class="muted">LED Kum Saati · Turquoise Studio Apps · Son güncelleme: 1 Aralık 2026</p>
+<p>LED Kum Saati, telefonun hareket sensörüyle çalışan bir kum saati uygulamasıdır. Kişisel verilerini toplamaz, saklamaz, paylaşmaz ve hiçbir sunucuya göndermez.</p>
+<h2>Saklanan veriler</h2>
+<ul>
+<li>Yalnızca seçtiğin süre, renk ve ses ayarı kendi cihazında saklanır.</li>
+<li>Uygulamada hesap, reklam, analiz ya da takip aracı yoktur ve internet bağlantısı kullanılmaz.</li>
+</ul>
+<h2>Sensörler ve izinler</h2>
+<ul>
+<li><b>Hareket sensörü:</b> Telefonun hangi yöne çevrildiğini anlamak için yalnızca uygulama açıkken okunur. Sensör verisi kaydedilmez ve cihazdan çıkmaz.</li>
+<li><b>Titreşim:</b> Süre dolduğunda seni uyarmak için.</li>
+</ul>
+<h2>Verilerin silinmesi</h2>
+<p>Uygulamayı kaldırdığında ayarların da cihazından silinir.</p>
+<h2>Çocuklar</h2>
+<p>Uygulama çocuklar dahil hiç kimseden kişisel veri toplamaz.</p>
+<h2>İletişim</h2>
+<p>Sorularını Google Play'deki uygulama sayfasında bulunan geliştirici e-posta adresine gönderebilirsin.</p>
+</section>
+
+<section data-l="en">
+<h1>Privacy Policy</h1>
+<p class="muted">LED Hourglass · Turquoise Studio Apps · Last updated: December 1, 2026</p>
+<p>LED Hourglass is an hourglass app that works with your phone's motion sensor. It does not collect, store, share or send any personal data to any server.</p>
+<h2>Data stored</h2>
+<ul>
+<li>Only your chosen duration, color and sound setting are stored, on your own device.</li>
+<li>The app has no accounts, ads, analytics or tracking, and does not use the internet.</li>
+</ul>
+<h2>Sensors and permissions</h2>
+<ul>
+<li><b>Motion sensor:</b> read only while the app is open, to know which way the phone is turned. Sensor data is never saved and never leaves the device.</li>
+<li><b>Vibration:</b> to alert you when time is up.</li>
+</ul>
+<h2>Deleting data</h2>
+<p>Uninstalling the app removes its settings from your device.</p>
+<h2>Children</h2>
+<p>The app collects no personal data from anyone, including children.</p>
+<h2>Contact</h2>
+<p>Send questions to the developer email address shown on the app's Google Play page.</p>
+</section>
+
+</div>
+</main>
+<script>
+const langs={tr:'Türkçe',en:'English'};
+const nav=document.getElementById('langs');
+function show(l){
+  document.querySelectorAll('[data-l]').forEach(s=>s.classList.toggle('on',s.dataset.l===l));
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  document.documentElement.lang=l;
+}
+for(const [k,v] of Object.entries(langs)){
+  const b=document.createElement('button');b.textContent=v;b.dataset.l=k;b.onclick=()=>show(k);nav.appendChild(b);
+}
+const q=new URLSearchParams(location.search).get('lang');
+const pref=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2));
+show(q&&langs[q]?q:(pref.find(x=>langs[x])||'en'));
+</script>
+</body>
+</html>
