@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LED Песочные часы</string>
+    <string name="minutes_fmt">%d мин</string>
+    <string name="custom">Своё</string>
+    <string name="custom_title">Длительность (минуты)</string>
+    <string name="flip">Перевернуть</string>
+    <string name="reset">Сброс</string>
+    <string name="color">Цвет</string>
+    <string name="sound">Звук</string>
+    <string name="status_running">Сыплется</string>
+    <string name="status_paused">Пауза (на боку)</string>
+    <string name="status_flat">Лежит ровно</string>
+    <string name="status_done">Готово</string>
+    <string name="hint_no_sensor">Датчик движения не найден. Нажмите «Перевернуть», чтобы перевернуть часы.</string>
+</resources>

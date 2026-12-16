@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sablier LED</string>
+    <string name="minutes_fmt">%d min</string>
+    <string name="custom">Autre</string>
+    <string name="custom_title">Durée (minutes)</string>
+    <string name="flip">Retourner</string>
+    <string name="reset">Réinitialiser</string>
+    <string name="color">Couleur</string>
+    <string name="sound">Son</string>
+    <string name="status_running">En cours</string>
+    <string name="status_paused">En pause (sur le côté)</string>
+    <string name="status_flat">À plat</string>
+    <string name="status_done">Terminé</string>
+    <string name="hint_no_sensor">Aucun capteur de mouvement. Utilisez Retourner pour retourner le sablier.</string>
+</resources>

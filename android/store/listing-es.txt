@@ -1,0 +1,33 @@
+== App name (max 30) ==
+Reloj de Arena LED
+
+== Short description (max 80) ==
+Gira el teléfono y mira fluir la arena LED. Un reloj de arena con sensor.
+
+== Full description ==
+Inspirado en los relojes de arena LED de escritorio, Reloj de Arena LED convierte tu teléfono en un auténtico temporizador de arena. Los granos de luz caen uno a uno entre dos matrices LED brillantes y siguen la gravedad gracias al sensor de movimiento del teléfono.
+
+⏳ COMO UN RELOJ DE ARENA DE VERDAD
+• Pon el teléfono boca abajo y la arena empieza a caer hacia el otro lado.
+• Inclínalo de lado y el flujo se detiene; déjalo plano y la arena se queda quieta.
+• Cada grano pasa por el cuello de uno en uno, al ritmo de la duración que elijas.
+
+⏱ ELIGE LA DURACIÓN
+1, 3, 5 y 10 minutos a un toque, o cualquier tiempo de 1 a 180 minutos. El tiempo restante se muestra arriba, segundo a segundo.
+
+🔔 CUANDO TERMINA EL TIEMPO
+Vibración y aviso sonoro. Desactiva el sonido con un toque.
+
+🎨 6 COLORES LED
+Ámbar, rojo, verde, azul, rosa y blanco.
+
+✨ MÁS
+• La pantalla permanece encendida mientras la app está abierta.
+• Sal de la app y vuelve: el tiempo transcurrido se recupera.
+• 10 idiomas.
+• Descarga muy pequeña, sin necesidad de internet.
+
+Úsalo en juegos de mesa, sesiones de estudio, en la cocina, en reuniones o simplemente como adorno de escritorio.
+
+🔒 PRIVACIDAD
+Sin anuncios, sin cuentas, sin seguimiento. No se recopila ningún dato.

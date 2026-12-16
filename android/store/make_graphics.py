@@ -23,6 +23,65 @@ THEMES = {'amber': (255, 176, 32), 'red': (255, 59, 59), 'green': (57, 255, 106)
 FONT_B = 'C:/Windows/Fonts/segoeuib.ttf'
 FONT_R = 'C:/Windows/Fonts/segoeui.ttf'
 FONT_BL = 'C:/Windows/Fonts/seguibl.ttf'
+CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+SHAPED = {'ar': 'Segoe UI', 'hi': 'Nirmala UI'}  # Pillow'da raqm yok: bu yazılar tarayıcıda çizilir
+_cache = {}
+
+
+def browser_text(text, family, px, weight, rtl):
+    """Metni başsız Chrome ile şeffaf PNG'ye çizer ve mürekkep kutusuna kırpar (beyaz, sonra renklenir)."""
+    import subprocess, tempfile, hashlib
+    key = (text, family, px, weight)
+    if key in _cache:
+        return _cache[key]
+    tmp = Path(tempfile.gettempdir()) / 'kumsaati_txt'
+    tmp.mkdir(exist_ok=True)
+    h = hashlib.md5(repr(key).encode()).hexdigest()
+    html, png = tmp / f'{h}.html', tmp / f'{h}.png'
+    html.write_text(f"""<!doctype html><meta charset=utf-8><style>html,body{{margin:0;background:transparent}}
+span{{position:absolute;left:100px;top:100px;white-space:nowrap;font:{weight} {px}px '{family}';color:#fff}}</style>
+<span dir="{'rtl' if rtl else 'ltr'}">{text}</span>""", encoding='utf-8')
+    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+                    '--default-background-color=00000000', f'--screenshot={png}', '--window-size=2400,500',
+                    html.as_uri()], check=True, capture_output=True, timeout=60)
+    im = Image.open(png).convert('RGBA')
+    im = im.crop(im.getchannel('A').getbbox())
+    _cache[key] = im
+    return im
+
+
+def text_size(d, text, font, lang):
+    if lang in SHAPED:
+        return browser_text(text, SHAPED[lang], font.size, 700 if 'b' in Path(font.path).stem[-2:] else 400,
+                            lang == 'ar').size[0]
+    return d.textlength(text, font=font)
+
+
+def put_text(img, xy, text, font, fill, anchor, lang, glow=0):
+    """anchor: l/r/m yatay + s (taban) ya da m (orta) dikey. glow>0: bulanık ışıltı."""
+    x, y = xy
+    if lang not in SHAPED:
+        if glow:
+            g = Image.new('RGBA', img.size, (0, 0, 0, 0))
+            ImageDraw.Draw(g).text(xy, text, font=font, fill=fill[:3] + (120,), anchor=anchor)
+            img.alpha_composite(g.filter(ImageFilter.GaussianBlur(glow)))
+        ImageDraw.Draw(img).text(xy, text, font=font, fill=fill, anchor=anchor)
+        return
+    bold = Path(font.path).stem.lower() in ('segoeuib', 'seguibl')
+    w = browser_text(text, SHAPED[lang], font.size, 900 if 'seguibl' in font.path else (700 if bold else 400),
+                     lang == 'ar')
+    tw, th = w.size
+    left = {'l': x, 'r': x - tw, 'm': x - tw / 2}[anchor[0]]
+    top = y - th if anchor[1] in 'sd' else y - th / 2 if anchor[1] == 'm' else y
+    col = Image.new('RGBA', w.size, fill[:3] + (255,))
+    col.putalpha(w.getchannel('A'))
+    pos = (int(left), int(top))
+    if glow:
+        g = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        gc = col.copy(); gc.putalpha(w.getchannel('A').point(lambda a: a * 120 // 255))
+        g.alpha_composite(gc, pos)
+        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(glow)))
+    img.alpha_composite(col, pos)
 
 
 def settled(count, toward_far):
@@ -78,11 +137,11 @@ def draw_hourglass(img, cx, cy, d, color, top, bottom, falling=False):
     img.alpha_composite(leds)
 
 
-def pill(d, box, label, selected, accent, font, swatch=None):
+def pill(img, d, box, label, selected, accent, font, lang, swatch=None):
     x0, y0, x1, y1 = box
     d.rounded_rectangle(box, radius=(y1 - y0) / 2, fill=PANEL, outline=accent if selected else LINE, width=3)
     col = accent if selected else TEXT
-    tw = d.textlength(label, font=font)
+    tw = text_size(d, label, font, lang)
     sw = 0
     if swatch:
         sw = 32 + 16
@@ -91,7 +150,7 @@ def pill(d, box, label, selected, accent, font, swatch=None):
     if swatch:
         d.ellipse([tx, ty - 16, tx + 32, ty + 16], fill=swatch)
         tx += sw
-    d.text((tx, ty), label, font=font, fill=col, anchor='lm')
+    put_text(img, (tx, ty), label, font, col, 'lm', lang)
 
 
 def screenshot(name, lang, color_key, minutes, time_txt, status, top_n, bottom_n, falling, custom=None):
@@ -108,11 +167,9 @@ def screenshot(name, lang, color_key, minutes, time_txt, status, top_n, bottom_n
     f_stat = ImageFont.truetype(FONT_R, int(14 * dp))
     hx = int(16 * dp)
     hy = status_bar + int(12 * dp) + int(42 * dp * 0.62)
-    glow = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow).text((hx, hy), time_txt, font=f_time, fill=accent + (120,), anchor='ls')
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14)))
-    d.text((hx, hy), time_txt, font=f_time, fill=accent, anchor='ls')
-    d.text((W - hx, hy), status, font=f_stat, fill=MUTED, anchor='rs')
+    rtl = lang == 'ar'
+    put_text(img, (W - hx if rtl else hx, hy), time_txt, f_time, accent, 'rs' if rtl else 'ls', 'en', glow=14)
+    put_text(img, (hx if rtl else W - hx, hy), status, f_stat, MUTED, 'ls' if rtl else 'rs', lang)
 
     # alt düğmeler (2 satır)
     pill_h = int(44 * dp)
@@ -130,11 +187,14 @@ def screenshot(name, lang, color_key, minutes, time_txt, status, top_n, bottom_n
     sel = [minutes == k for k in presets] + [bool(custom)]
     cw = (W - 2 * pad) / 5
     for i, (lab, s) in enumerate(zip(labels, sel)):
-        pill(d, (pad + i * cw + m, row1_y0, pad + (i + 1) * cw - m, row1_y1), lab, s, accent, f_pill)
+        j = 4 - i if rtl else i
+        pill(img, d, (pad + j * cw + m, row1_y0, pad + (j + 1) * cw - m, row1_y1), lab, s, accent, f_pill, lang)
     tools = [(t['reset'], False, None), (t['color'], False, accent), (t['sound'], True, None)]
     cw = (W - 2 * pad) / 3
     for i, (lab, s, sw) in enumerate(tools):
-        pill(d, (pad + i * cw + m, row2_y0, pad + (i + 1) * cw - m, row2_y1), lab, s, accent, f_pill, swatch=sw)
+        j = 2 - i if rtl else i
+        pill(img, d, (pad + j * cw + m, row2_y0, pad + (j + 1) * cw - m, row2_y1), lab, s, accent, f_pill, lang,
+             swatch=sw)
 
     # kum saati alanı
     area_top = hy + int(10 * dp)
@@ -155,6 +215,30 @@ STR = {
     'en': {'min': '%d min', 'custom': 'Custom', 'reset': 'Reset', 'color': 'Color', 'sound': 'Sound',
            'running': 'Running', 'done': 'Finished', 'title': 'LED Hourglass',
            'tag': ['Flip your phone,', 'watch the sand flow']},
+    'es': {'min': '%d min', 'custom': 'Otro', 'reset': 'Reiniciar', 'color': 'Color', 'sound': 'Sonido',
+           'running': 'Fluyendo', 'done': 'Terminado', 'title': 'Reloj de Arena LED',
+           'tag': ['Gira el teléfono,', 'mira fluir la arena']},
+    'pt': {'min': '%d min', 'custom': 'Outro', 'reset': 'Reiniciar', 'color': 'Cor', 'sound': 'Som',
+           'running': 'Escorrendo', 'done': 'Terminou', 'title': 'Ampulheta LED',
+           'tag': ['Vire o celular,', 'veja a areia escorrer']},
+    'de': {'min': '%d Min', 'custom': 'Eigene', 'reset': 'Zurücksetzen', 'color': 'Farbe', 'sound': 'Ton',
+           'running': 'Läuft', 'done': 'Fertig', 'title': 'LED Sanduhr',
+           'tag': ['Handy umdrehen,', 'Sand rieseln sehen']},
+    'fr': {'min': '%d min', 'custom': 'Autre', 'reset': 'Réinitialiser', 'color': 'Couleur', 'sound': 'Son',
+           'running': 'En cours', 'done': 'Terminé', 'title': 'Sablier LED',
+           'tag': ['Retournez le téléphone,', 'le sable s\u2019écoule']},
+    'ru': {'min': '%d мин', 'custom': 'Своё', 'reset': 'Сброс', 'color': 'Цвет', 'sound': 'Звук',
+           'running': 'Сыплется', 'done': 'Готово', 'title': 'LED Песочные часы',
+           'tag': ['Переверните телефон,', 'и песок посыплется']},
+    'ar': {'min': '%d دقيقة', 'custom': 'مخصص', 'reset': 'إعادة ضبط', 'color': 'اللون', 'sound': 'الصوت',
+           'running': 'يتدفق', 'done': 'انتهى', 'title': 'ساعة رملية LED',
+           'tag': ['اقلب هاتفك،', 'وشاهد الرمال تتدفق']},
+    'hi': {'min': '%d मिनट', 'custom': 'कस्टम', 'reset': 'रीसेट', 'color': 'रंग', 'sound': 'ध्वनि',
+           'running': 'चल रही है', 'done': 'समाप्त', 'title': 'एलईडी रेत घड़ी',
+           'tag': ['फ़ोन पलटें,', 'रेत को बहते देखें']},
+    'id': {'min': '%d mnt', 'custom': 'Kustom', 'reset': 'Atur ulang', 'color': 'Warna', 'sound': 'Suara',
+           'running': 'Mengalir', 'done': 'Selesai', 'title': 'Jam Pasir LED',
+           'tag': ['Balik ponselmu,', 'lihat pasir mengalir']},
 }
 
 
@@ -171,22 +255,31 @@ def feature(lang):
     img = Image.new('RGBA', (W, H), BG + (255,))
     d = ImageDraw.Draw(img, 'RGBA')
     # sağda kum saati
-    draw_hourglass(img, W - 210, H / 2, 218, THEMES['amber'], settled(100, True), settled(60, True), True)
+    draw_hourglass(img, 210 if lang == 'ar' else W - 210, H / 2, 218, THEMES['amber'],
+                   settled(100, True), settled(60, True), True)
     t = STR[lang]
-    f1 = ImageFont.truetype(FONT_BL, 70)
-    f2 = ImageFont.truetype(FONT_R, 32)
-    glow = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow).text((70, 150), t['title'], font=f1, fill=THEMES['amber'] + (110,))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(12)))
-    d.text((70, 150), t['title'], font=f1, fill=THEMES['amber'])
+    maxw = 560
+    size = 70
+    while text_size(d, t['title'], ImageFont.truetype(FONT_BL, size), lang) > maxw:
+        size -= 2
+    f1 = ImageFont.truetype(FONT_BL, size)
+    size2 = 32
+    while max(text_size(d, ln, ImageFont.truetype(FONT_R, size2), lang) for ln in t['tag']) > maxw:
+        size2 -= 1
+    f2 = ImageFont.truetype(FONT_R, size2)
+    rtl = lang == 'ar'
+    x, ax = (W - 70, 'r') if rtl else (70, 'l')
+    put_text(img, (x, 230), t['title'], f1, THEMES['amber'], ax + 's', lang, glow=12)
     for i, line in enumerate(t['tag']):
-        d.text((72, 262 + i * 44), line, font=f2, fill=TEXT)
+        put_text(img, (x, 300 + i * 46), line, f2, TEXT, ax + 'm', lang)
     img.convert('RGB').save(OUT / f'feature-1024x500-{lang}.png', optimize=True)
 
 
 if __name__ == '__main__':
-    icon()
-    for lang in ('tr', 'en'):
+    import sys
+    if '--no-icon' not in sys.argv:
+        icon()
+    for lang in [a for a in sys.argv[1:] if not a.startswith('--')] or list(STR):
         t = STR[lang]
         feature(lang)
         screenshot(f'{lang}-1-running.png', lang, 'amber', 1, '00:37', t['running'], 98, 61, True)

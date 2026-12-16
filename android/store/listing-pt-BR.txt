@@ -1,0 +1,33 @@
+== App name (max 30) ==
+Ampulheta LED
+
+== Short description (max 80) ==
+Vire o celular e veja a areia de LED escorrer. Uma ampulheta com sensor.
+
+== Full description ==
+Inspirada nas ampulhetas de LED de mesa, a Ampulheta LED transforma seu celular em um verdadeiro timer de areia. Grãos de luz caem um a um entre duas matrizes de LED brilhantes, seguindo a gravidade pelo sensor de movimento do celular.
+
+⏳ COMO UMA AMPULHETA DE VERDADE
+• Vire o celular de cabeça para baixo e a areia começa a escorrer para o outro lado.
+• Deite-o de lado e o fluxo para; deixe-o na horizontal e a areia fica parada.
+• Cada grão passa pelo gargalo um de cada vez, no ritmo da duração escolhida.
+
+⏱ ESCOLHA A DURAÇÃO
+1, 3, 5 e 10 minutos a um toque, ou qualquer tempo de 1 a 180 minutos. O tempo restante aparece no topo, segundo a segundo.
+
+🔔 QUANDO O TEMPO ACABA
+Vibração e alerta sonoro. Desative o som com um toque.
+
+🎨 6 CORES DE LED
+Âmbar, vermelho, verde, azul, rosa e branco.
+
+✨ MAIS
+• A tela fica ligada enquanto o app está aberto.
+• Saia do app e volte: o tempo que passou é recuperado.
+• 10 idiomas.
+• Download minúsculo, não precisa de internet.
+
+Use em jogos de tabuleiro, nos estudos, na cozinha, em reuniões ou simplesmente como enfeite de mesa.
+
+🔒 PRIVACIDADE
+Sem anúncios, sem contas, sem rastreamento. Nenhum dado é coletado.

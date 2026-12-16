@@ -24,7 +24,7 @@ Amber, kırmızı, yeşil, mavi, pembe ve beyaz.
 ✨ DİĞER ÖZELLİKLER
 • Uygulama açıkken ekran kapanmaz.
 • Uygulamadan çıkıp dönersen aradaki süre telafi edilir.
-• Türkçe ve İngilizce.
+• 10 dil: Türkçe, İngilizce, İspanyolca, Portekizce, Almanca, Fransızca, Rusça, Arapça, Hintçe ve Endonezce.
 • Çok küçük boyut, internet gerektirmez.
 
 Oyunlarda, ders çalışırken, yemek pişirirken, toplantılarda ya da masanda süs olarak kullanabilirsin.

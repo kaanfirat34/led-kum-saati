@@ -1,0 +1,33 @@
+== App name (max 30) ==
+Jam Pasir LED
+
+== Short description (max 80) ==
+Balik ponselmu dan lihat pasir LED mengalir. Jam pasir dengan sensor gerak.
+
+== Full description ==
+Terinspirasi dari jam pasir LED meja, Jam Pasir LED mengubah ponselmu menjadi timer pasir sungguhan. Butiran cahaya jatuh satu per satu di antara dua matriks LED yang menyala, mengikuti gravitasi lewat sensor gerak ponsel.
+
+⏳ SEPERTI JAM PASIR SUNGGUHAN
+• Balik ponselmu dan pasir mulai mengalir ke arah sebaliknya.
+• Miringkan ke samping dan aliran berhenti; letakkan mendatar dan pasir diam.
+• Setiap butir melewati leher satu per satu, sesuai durasi yang kamu pilih.
+
+⏱ PILIH DURASI
+1, 3, 5, dan 10 menit dengan sekali ketuk, atau waktu apa pun dari 1 sampai 180 menit. Sisa waktu tampil di atas, detik demi detik.
+
+🔔 SAAT WAKTU HABIS
+Getar dan bunyi peringatan. Matikan suara dengan sekali ketuk.
+
+🎨 6 WARNA LED
+Kuning amber, merah, hijau, biru, merah muda, dan putih.
+
+✨ LAINNYA
+• Layar tetap menyala selama aplikasi terbuka.
+• Keluar dari aplikasi lalu kembali: waktu yang berlalu tetap dihitung.
+• 10 bahasa.
+• Ukuran sangat kecil, tanpa internet.
+
+Gunakan untuk permainan papan, belajar, memasak, rapat, atau sekadar hiasan meja.
+
+🔒 PRIVASI
+Tanpa iklan, tanpa akun, tanpa pelacakan. Tidak ada data yang dikumpulkan.

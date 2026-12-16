@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LED Sanduhr</string>
+    <string name="minutes_fmt">%d Min</string>
+    <string name="custom">Eigene</string>
+    <string name="custom_title">Dauer (Minuten)</string>
+    <string name="flip">Umdrehen</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="color">Farbe</string>
+    <string name="sound">Ton</string>
+    <string name="status_running">Läuft</string>
+    <string name="status_paused">Pausiert (seitlich)</string>
+    <string name="status_flat">Liegt flach</string>
+    <string name="status_done">Fertig</string>
+    <string name="hint_no_sensor">Kein Bewegungssensor gefunden. Tippe auf Umdrehen, um die Sanduhr zu drehen.</string>
+</resources>

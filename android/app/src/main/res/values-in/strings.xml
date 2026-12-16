@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jam Pasir LED</string>
+    <string name="minutes_fmt">%d mnt</string>
+    <string name="custom">Kustom</string>
+    <string name="custom_title">Durasi (menit)</string>
+    <string name="flip">Balik</string>
+    <string name="reset">Atur ulang</string>
+    <string name="color">Warna</string>
+    <string name="sound">Suara</string>
+    <string name="status_running">Mengalir</string>
+    <string name="status_paused">Jeda (miring)</string>
+    <string name="status_flat">Mendatar</string>
+    <string name="status_done">Selesai</string>
+    <string name="hint_no_sensor">Sensor gerak tidak ditemukan. Gunakan Balik untuk membalik jam pasir.</string>
+</resources>

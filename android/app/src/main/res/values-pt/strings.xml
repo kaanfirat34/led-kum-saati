@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ampulheta LED</string>
+    <string name="minutes_fmt">%d min</string>
+    <string name="custom">Outro</string>
+    <string name="custom_title">Duração (minutos)</string>
+    <string name="flip">Virar</string>
+    <string name="reset">Reiniciar</string>
+    <string name="color">Cor</string>
+    <string name="sound">Som</string>
+    <string name="status_running">Escorrendo</string>
+    <string name="status_paused">Pausada (de lado)</string>
+    <string name="status_flat">Na horizontal</string>
+    <string name="status_done">Terminou</string>
+    <string name="hint_no_sensor">Sensor de movimento não encontrado. Use Virar para girar a ampulheta.</string>
+</resources>

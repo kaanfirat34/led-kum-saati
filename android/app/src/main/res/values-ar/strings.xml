@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ساعة رملية LED</string>
+    <string name="minutes_fmt">%d دقيقة</string>
+    <string name="custom">مخصص</string>
+    <string name="custom_title">المدة (دقائق)</string>
+    <string name="flip">اقلب</string>
+    <string name="reset">إعادة ضبط</string>
+    <string name="color">اللون</string>
+    <string name="sound">الصوت</string>
+    <string name="status_running">يتدفق</string>
+    <string name="status_paused">متوقف (جانبيًا)</string>
+    <string name="status_flat">مسطّح</string>
+    <string name="status_done">انتهى</string>
+    <string name="hint_no_sensor">لم يتم العثور على مستشعر حركة. استخدم «اقلب» لقلب الساعة الرملية.</string>
+</resources>

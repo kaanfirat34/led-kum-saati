@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">एलईडी रेत घड़ी</string>
+    <string name="minutes_fmt">%d मिनट</string>
+    <string name="custom">कस्टम</string>
+    <string name="custom_title">अवधि (मिनट)</string>
+    <string name="flip">पलटें</string>
+    <string name="reset">रीसेट</string>
+    <string name="color">रंग</string>
+    <string name="sound">ध्वनि</string>
+    <string name="status_running">चल रही है</string>
+    <string name="status_paused">रुकी (तिरछी)</string>
+    <string name="status_flat">समतल रखी है</string>
+    <string name="status_done">समाप्त</string>
+    <string name="hint_no_sensor">मोशन सेंसर नहीं मिला। रेत घड़ी पलटने के लिए \"पलटें\" का उपयोग करें।</string>
+</resources>

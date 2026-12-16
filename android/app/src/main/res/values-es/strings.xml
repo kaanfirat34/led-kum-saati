@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Reloj de Arena LED</string>
+    <string name="minutes_fmt">%d min</string>
+    <string name="custom">Otro</string>
+    <string name="custom_title">Duración (minutos)</string>
+    <string name="flip">Girar</string>
+    <string name="reset">Reiniciar</string>
+    <string name="color">Color</string>
+    <string name="sound">Sonido</string>
+    <string name="status_running">Fluyendo</string>
+    <string name="status_paused">En pausa (de lado)</string>
+    <string name="status_flat">Plano</string>
+    <string name="status_done">Terminado</string>
+    <string name="hint_no_sensor">No se encontró sensor de movimiento. Usa Girar para dar la vuelta al reloj de arena.</string>
+</resources>

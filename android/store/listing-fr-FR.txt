@@ -1,0 +1,33 @@
+== App name (max 30) ==
+Sablier LED
+
+== Short description (max 80) ==
+Retournez le téléphone et regardez couler le sable LED. Un sablier à capteur.
+
+== Full description ==
+Inspiré des sabliers LED de bureau, Sablier LED transforme votre téléphone en un vrai sablier. Des grains de lumière s'écoulent un par un entre deux matrices LED lumineuses et suivent la gravité grâce au capteur de mouvement du téléphone.
+
+⏳ COMME UN VRAI SABLIER
+• Retournez le téléphone et le sable s'écoule dans l'autre sens.
+• Posez-le sur le côté et l'écoulement s'arrête ; à plat, le sable reste immobile.
+• Chaque grain passe le goulot un par un, au rythme de la durée choisie.
+
+⏱ CHOISISSEZ LA DURÉE
+1, 3, 5 et 10 minutes en un geste, ou n'importe quelle durée de 1 à 180 minutes. Le temps restant s'affiche en haut, seconde par seconde.
+
+🔔 QUAND LE TEMPS EST ÉCOULÉ
+Vibration et alerte sonore. Coupez le son d'un simple geste.
+
+🎨 6 COULEURS LED
+Ambre, rouge, vert, bleu, rose et blanc.
+
+✨ ET AUSSI
+• L'écran reste allumé tant que l'application est ouverte.
+• Quittez l'application et revenez : le temps écoulé est rattrapé.
+• 10 langues.
+• Téléchargement minuscule, sans internet.
+
+Pour les jeux de société, les révisions, la cuisine, les réunions ou simplement comme objet déco sur votre bureau.
+
+🔒 CONFIDENTIALITÉ
+Pas de publicité, pas de compte, pas de suivi. Aucune donnée n'est collectée.

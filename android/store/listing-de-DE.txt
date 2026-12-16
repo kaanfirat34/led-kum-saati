@@ -1,0 +1,33 @@
+== App name (max 30) ==
+LED Sanduhr
+
+== Short description (max 80) ==
+Dreh dein Handy um und sieh den LED-Sand rieseln. Eine Sanduhr mit Sensor.
+
+== Full description ==
+Inspiriert von LED-Sanduhren für den Schreibtisch verwandelt LED Sanduhr dein Handy in eine echte Sanduhr. Leuchtende Körner rieseln einzeln zwischen zwei LED-Matrizen und folgen dank Bewegungssensor der Schwerkraft.
+
+⏳ WIE EINE ECHTE SANDUHR
+• Dreh das Handy um, und der Sand rieselt in die andere Richtung.
+• Leg es auf die Seite, und der Fluss stoppt; leg es flach hin, und der Sand bleibt liegen.
+• Jedes Korn passiert die Engstelle einzeln, im Takt der gewählten Dauer.
+
+⏱ DAUER WÄHLEN
+1, 3, 5 und 10 Minuten mit einem Tipp, oder jede Zeit von 1 bis 180 Minuten. Die Restzeit steht oben, Sekunde für Sekunde.
+
+🔔 WENN DIE ZEIT UM IST
+Vibration und Signalton. Ton mit einem Tipp ausschalten.
+
+🎨 6 LED-FARBEN
+Bernstein, Rot, Grün, Blau, Pink und Weiß.
+
+✨ MEHR
+• Der Bildschirm bleibt an, solange die App geöffnet ist.
+• App verlassen und zurückkehren: Die vergangene Zeit wird nachgeholt.
+• 10 Sprachen.
+• Winziger Download, kein Internet nötig.
+
+Für Brettspiele, Lernphasen, beim Kochen, in Meetings oder einfach als Deko auf dem Schreibtisch.
+
+🔒 DATENSCHUTZ
+Keine Werbung, kein Konto, kein Tracking. Es werden keine Daten erhoben.
