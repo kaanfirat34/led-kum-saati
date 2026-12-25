@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -22,6 +23,7 @@ import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 import android.view.Choreographer
 import android.view.Surface
 import android.view.View
@@ -29,6 +31,12 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.NumberPicker
 import android.widget.TextView
+import com.google.android.play.core.appupdate.AppUpdateInfo
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -70,6 +78,9 @@ class MainActivity : Activity(), SensorEventListener {
     private var pausedFlow = 0
     private var lastTimeText = ""
     private var lastStatus = 0
+
+    private lateinit var updates: AppUpdateManager
+    private var updateDismissed = false // güncelleme ekranı kapatıldıysa bu açılışta bir daha sorulmaz
 
     private val handler = Handler(Looper.getMainLooper())
     private val choreographer: Choreographer by lazy { Choreographer.getInstance() }
@@ -138,10 +149,16 @@ class MainActivity : Activity(), SensorEventListener {
         }
 
         applyTheme()
+
+        updates = AppUpdateManagerFactory.create(applicationContext)
+        updateDismissed = savedInstanceState?.getBoolean(KEY_UPDATE_DISMISSED) ?: false
+        if (savedInstanceState == null) checkUpdate { it.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE }
     }
 
     override fun onResume() {
         super.onResume()
+        // Güncelleme inerken uygulamadan çıkılıp dönüldüyse güncelleme ekranı kaldığı yerden sürer
+        checkUpdate { it.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS }
         sensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         if (pausedAt > 0L) {
             engine.catchUp(SystemClock.elapsedRealtime() - pausedAt, pausedFlow)
@@ -166,6 +183,7 @@ class MainActivity : Activity(), SensorEventListener {
         outState.putFloat("neck", engine.neckAcc)
         outState.putInt("upper", engine.lastUpper)
         outState.putFloat("theta", thetaTarget)
+        outState.putBoolean(KEY_UPDATE_DISMISSED, updateDismissed)
     }
 
     private fun restoreState(b: Bundle) {
@@ -177,6 +195,34 @@ class MainActivity : Activity(), SensorEventListener {
         engine.restore(b.getFloat("neck"), b.getInt("upper"))
         thetaTarget = b.getFloat("theta")
         theta = thetaTarget
+    }
+
+    // ---- güncelleme ----
+
+    /**
+     * Play'de daha yeni sürüm varsa Google Play'in tam ekran güncelleme sayfasını açar.
+     * İnternet ya da Play Store yoksa veya uygulama Play'den kurulmadıysa sessizce geçilir.
+     */
+    private fun checkUpdate(wanted: (AppUpdateInfo) -> Boolean) {
+        updates.appUpdateInfo
+            .addOnSuccessListener { info ->
+                if (isFinishing || isDestroyed || updateDismissed) return@addOnSuccessListener
+                if (!wanted(info) || !info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) return@addOnSuccessListener
+                try {
+                    updates.startUpdateFlowForResult(
+                        info, this, AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE), REQUEST_UPDATE,
+                    )
+                } catch (e: Exception) {
+                    Log.w(TAG, "Güncelleme ekranı açılamadı", e)
+                }
+            }
+            .addOnFailureListener { Log.i(TAG, "Güncelleme kontrolü yapılamadı: ${it.message}") }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_UPDATE && resultCode != RESULT_OK) updateDismissed = true
     }
 
     // ---- sensör ----
@@ -377,6 +423,10 @@ class MainActivity : Activity(), SensorEventListener {
         const val N = 16
         const val GRAINS = 160
         const val MAX_MINUTES = 180
+
+        private const val TAG = "KumSaati"
+        private const val REQUEST_UPDATE = 1
+        private const val KEY_UPDATE_DISMISSED = "updateDismissed"
 
         private const val KEY_MINUTES = "minutes"
         private const val KEY_THEME = "theme"

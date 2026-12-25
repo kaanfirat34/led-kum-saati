@@ -12,8 +12,8 @@ android {
         applicationId = "com.turquoisestudio.kumsaati"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     // Yükleme anahtarı: android/keystore/keystore.properties (depoya girmez)
@@ -38,4 +38,9 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
+}
+
+dependencies {
+    implementation("androidx.fragment:fragment:1.8.6")   // app-update çok eski bir sürüm getiriyor, yükseltilir
+    implementation("com.google.android.play:app-update:2.1.0")   // açılışta Google Play güncelleme ekranı
 }
